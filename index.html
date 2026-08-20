@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>그라운드 리포트 · K축구 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;600;700;900&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch:#0f3d2e;
+    --pitch-dark:#0a2a20;
+    --chalk:#f4f1e6;
+    --turf:#3e8e5b;
+    --turf-bright:#63c98a;
+    --ink:#132019;
+    --red-card:#c0392b;
+    --red-card-dark:#8f2a1f;
+    --yellow-card:#e8b93d;
+    --yellow-card-dark:#b4881f;
+    --advantage:#2f9e6b;
+    --line:rgba(244,241,230,0.16);
+    --shadow: 0 18px 40px rgba(10,20,15,0.35);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:'Roboto Mono', monospace; font-variant-numeric:tabular-nums;}
+  .display{font-family:'Black Han Sans', sans-serif; letter-spacing:0.01em;}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 40px, transparent 40px 80px),
+      linear-gradient(180deg, var(--pitch) 0%, var(--pitch-dark) 100%);
+    color:var(--chalk);
+    padding:44px 20px 30px;
+    overflow:hidden;
+    border-bottom:6px solid var(--turf-bright);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    left:50%; top:-90px;
+    width:280px; height:280px;
+    border:2px solid rgba(244,241,230,0.14);
+    border-radius:50%;
+    transform:translateX(-50%);
+    pointer-events:none;
+  }
+  .hero-inner{max-width:1080px;margin:0 auto;position:relative;z-index:1;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Roboto Mono', monospace;
+    font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--turf-bright);
+    background:rgba(99,201,138,0.12);
+    border:1px solid rgba(99,201,138,0.4);
+    padding:5px 10px; border-radius:999px;
+    margin-bottom:16px;
+  }
+  .eyebrow::before{content:"●"; font-size:8px; color:var(--turf-bright);}
+  h1.title{
+    font-size:clamp(34px, 8vw, 60px);
+    line-height:1.05;
+    margin:0 0 10px;
+  }
+  .hero p.sub{
+    max-width:620px;
+    font-size:15px;
+    line-height:1.7;
+    color:rgba(244,241,230,0.82);
+    margin:0 0 22px;
+  }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:10px 22px;
+    font-size:12.5px; color:rgba(244,241,230,0.68);
+    border-top:1px dashed rgba(244,241,230,0.25);
+    padding-top:14px;
+    margin-bottom:28px;
+  }
+  .meta-row span b{color:var(--chalk); font-weight:600;}
+
+  .scoreboard{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:rgba(244,241,230,0.14);
+    border:1px solid rgba(244,241,230,0.18);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .score-cell{
+    background:rgba(10,30,22,0.55);
+    padding:16px 10px;
+    text-align:center;
+  }
+  .score-cell .n{
+    font-size:clamp(24px,5.5vw,34px);
+    font-weight:700;
+    line-height:1;
+  }
+  .score-cell .n.red{color:#ff9a8a;}
+  .score-cell .n.yellow{color:var(--yellow-card);}
+  .score-cell .n.green{color:var(--turf-bright);}
+  .score-cell .l{
+    margin-top:6px;
+    font-size:11px;
+    color:rgba(244,241,230,0.62);
+    letter-spacing:0.03em;
+  }
+
+  /* ===== SECTION WRAP ===== */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+  section{padding:34px 0;}
+  .section-head{
+    display:flex; align-items:baseline; gap:10px;
+    margin-bottom:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;
+  }
+  .section-head .tag{
+    font-family:'Roboto Mono',monospace;
+    font-size:11px; color:var(--turf);
+    background:rgba(62,142,91,0.12);
+    padding:3px 8px; border-radius:5px;
+    letter-spacing:0.06em;
+  }
+  .section-head h2{font-size:20px; margin:0;}
+
+  /* ===== DISTRIBUTION BARS ===== */
+  .dist-block{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:28px;
+  }
+  @media(min-width:760px){
+    .dist-block{grid-template-columns: 1.1fr 1fr;}
+  }
+  .risk-bar-wrap{display:flex; flex-direction:column; gap:10px;}
+  .risk-bar{
+    display:flex; height:34px; border-radius:8px; overflow:hidden;
+    border:1px solid var(--ink);
+  }
+  .risk-bar .seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;}
+  .risk-legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px;}
+  .risk-legend .item{display:flex;align-items:center;gap:6px;}
+  .chip-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  .cat-bars{display:flex; flex-direction:column; gap:9px;}
+  .cat-bar-row{display:grid; grid-template-columns:120px 1fr 26px; align-items:center; gap:8px; font-size:12.5px;}
+  .cat-bar-row .name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .cat-bar-row .track{background:rgba(19,32,25,0.08); border-radius:5px; height:11px; overflow:hidden;}
+  .cat-bar-row .fill{height:100%; background:var(--turf); border-radius:5px;}
+  .cat-bar-row .cnt{text-align:right; font-family:'Roboto Mono',monospace; font-weight:700;}
+
+  /* ===== FILTERS ===== */
+  .filters{
+    position:sticky; top:0; z-index:20;
+    background:var(--chalk);
+    padding:14px 0 12px;
+    border-bottom:1px solid rgba(19,32,25,0.12);
+  }
+  .filter-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;}
+  .filter-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    font-size:12.5px; font-weight:500;
+    padding:8px 14px;
+    border-radius:999px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s ease, color .15s ease, transform .1s ease;
+  }
+  .chip:hover{transform:translateY(-1px);}
+  .chip.active{background:var(--ink); color:var(--chalk);}
+  .chip.risk-red.active{background:var(--red-card); border-color:var(--red-card); color:#fff;}
+  .chip.risk-yellow.active{background:var(--yellow-card); border-color:var(--yellow-card); color:var(--ink);}
+  .chip.risk-green.active{background:var(--advantage); border-color:var(--advantage); color:#fff;}
+  .filter-sub{margin-top:8px;}
+  .result-count{font-size:12px; color:#5b6b60; margin-top:10px; font-family:'Roboto Mono',monospace;}
+
+  /* ===== GRID / CARDS ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+    gap:14px;
+    padding:22px 0 40px;
+  }
+  .card{
+    position:relative;
+    background:#fff;
+    border:1.5px solid var(--ink);
+    border-radius:var(--radius);
+    padding:16px 16px 14px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:flex; flex-direction:column; gap:10px;
+    opacity:0; transform:translateY(10px);
+    animation:cardIn .45s ease forwards;
+  }
+  @keyframes cardIn{to{opacity:1; transform:translateY(0);}}
+  .card:hover{transform:translateY(-3px); box-shadow:var(--shadow);}
+  .card:focus-visible{outline:3px solid var(--turf); outline-offset:2px;}
+  .card .stripe{
+    position:absolute; left:0; top:14px; bottom:14px; width:5px; border-radius:0 3px 3px 0;
+  }
+  .card.risk-high .stripe{background:var(--red-card);}
+  .card.risk-medium .stripe{background:var(--yellow-card);}
+  .card.risk-low .stripe{background:var(--advantage);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; padding-left:8px;}
+  .jersey{
+    font-family:'Roboto Mono',monospace; font-weight:700; font-size:12px;
+    color:#8a9089; letter-spacing:0.04em;
+  }
+  .card-icon{width:20px; height:26px; border-radius:2px; flex:0 0 auto;}
+  .card.risk-high .card-icon{background:var(--red-card); transform:rotate(6deg);}
+  .card.risk-medium .card-icon{background:var(--yellow-card); transform:rotate(6deg);}
+  .card.risk-low .card-icon{
+    width:16px;height:16px;border-radius:50%;background:var(--advantage);margin-top:4px;
+  }
+  .cat-pill{
+    align-self:flex-start;
+    margin-left:8px;
+    font-size:10.5px; font-weight:700; letter-spacing:0.03em;
+    padding:3px 8px; border-radius:5px;
+    color:#fff;
+  }
+  .card h3{
+    font-size:16.5px; line-height:1.35; margin:0; padding-left:8px;
+  }
+  .card p.oneline{
+    font-size:13px; line-height:1.55; color:#4a5850; margin:0; padding-left:8px;
+  }
+  .card-bottom{display:flex; justify-content:space-between; align-items:center; padding-left:8px; margin-top:2px;}
+  .stake-tags{display:flex; gap:5px; flex-wrap:wrap;}
+  .stake-tag{
+    font-size:10.5px; background:rgba(19,32,25,0.06); border-radius:4px; padding:2px 6px; color:#3c4a41;
+  }
+  .more{font-size:12px; font-weight:700; color:var(--turf); white-space:nowrap;}
+
+  /* category colors */
+  .c-game{background:#1d5c8a;}
+  .c-facility{background:#7a5a1e;}
+  .c-edu{background:#5c3d99;}
+  .c-coach{background:#1f7a5c;}
+  .c-finance{background:#a3491f;}
+  .c-gov{background:#8a1f3b;}
+  .c-women{background:#c14f8f;}
+  .c-welfare{background:#3a6b8a;}
+  .c-fan{background:#4a7a2e;}
+
+  /* ===== DETAIL PANEL ===== */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,20,15,0.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+    z-index:40;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .detail-panel{
+    position:fixed; top:0; right:0; height:100%;
+    width:min(560px, 100%);
+    background:var(--chalk);
+    z-index:50;
+    transform:translateX(100%);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1);
+    overflow-y:auto;
+    box-shadow:-20px 0 50px rgba(0,0,0,0.25);
+  }
+  .detail-panel.open{transform:translateX(0);}
+  .detail-head{
+    background:var(--pitch);
+    color:var(--chalk);
+    padding:20px 20px 22px;
+    position:relative;
+    border-bottom:5px solid var(--turf-bright);
+  }
+  .close-btn{
+    position:absolute; top:16px; right:16px;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(244,241,230,0.12);
+    border:1px solid rgba(244,241,230,0.3);
+    color:var(--chalk); font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .close-btn:hover{background:rgba(244,241,230,0.22);}
+  .detail-jersey{font-family:'Roboto Mono',monospace; font-size:12px; color:var(--turf-bright); letter-spacing:0.08em;}
+  .detail-title{font-size:24px; line-height:1.3; margin:8px 60px 12px 0;}
+  .detail-badges{display:flex; gap:8px; flex-wrap:wrap;}
+  .badge{
+    font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;
+  }
+  .badge.risk-high{background:var(--red-card); color:#fff;}
+  .badge.risk-medium{background:var(--yellow-card); color:var(--ink);}
+  .badge.risk-low{background:var(--advantage); color:#fff;}
+  .badge.outline{background:rgba(244,241,230,0.12); color:var(--chalk); border:1px solid rgba(244,241,230,0.35);}
+
+  .detail-body{padding:22px 20px 60px;}
+  .d-block{margin-bottom:26px;}
+  .d-block h4{
+    font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--turf); margin:0 0 10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .d-block h4::before{content:""; width:14px; height:2px; background:var(--turf); display:inline-block;}
+  .d-block p{font-size:14.5px; line-height:1.75; margin:0; color:var(--ink);}
+  .d-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;}
+  .d-list li{
+    font-size:14px; line-height:1.6; padding-left:20px; position:relative;
+  }
+  .d-list.sol li::before{content:"▸"; position:absolute; left:0; color:var(--advantage); font-weight:700;}
+  .d-list.risk li::before{content:"!"; position:absolute; left:0; color:var(--red-card); font-weight:900;}
+  .status-box{
+    background:#fff; border:1.5px dashed var(--turf); border-radius:10px; padding:12px 14px;
+    font-size:13.5px; line-height:1.6;
+  }
+  .stake-full{display:flex; gap:6px; flex-wrap:wrap;}
+  .stake-full span{
+    font-size:12px; background:rgba(19,32,25,0.07); padding:4px 10px; border-radius:999px;
+  }
+
+  /* ===== FOOTER ===== */
+  footer{
+    background:var(--ink); color:rgba(244,241,230,0.7);
+    padding:30px 20px 40px; font-size:12.5px; line-height:1.8;
+  }
+  footer .wrap{max-width:1080px; margin:0 auto;}
+  footer a{color:var(--turf-bright);}
+  footer .foot-title{color:var(--chalk); font-family:'Black Han Sans',sans-serif; font-size:18px; margin-bottom:8px;}
+
+  .empty-state{
+    padding:50px 20px; text-align:center; color:#7a8880; font-size:14px;
+    grid-column:1/-1;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">K축구 혁신위원회 · 경청회 발언 정리</span>
+    <h1 class="title display">그라운드<br>리포트</h1>
+    <p class="sub">2026년 8월 19일, 대구 코리아풋볼파크에서 열린 K축구 혁신위원회 경청회. 학부모·지도자·선수·행정가·팬 약 80여 명이 쏟아낸 현장의 목소리를 라인업 카드로 정리했습니다. 레드카드는 구조적 개혁이 필요한 사안, 옐로카드는 협의가 필요한 사안, 어드밴티지는 이미 개선이 진행 중인 사안입니다.</p>
+    <div class="meta-row">
+      <span>일시 <b>2026.08.19</b></span>
+      <span>장소 <b>대구 코리아풋볼파크</b></span>
+      <span>주최 <b>K축구 혁신위원회 · 문화체육관광부</b></span>
+      <span>구성 <b>1부 초·중등 / 2부 고등</b></span>
+    </div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="overview">
+    <div class="section-head"><span class="tag">OVERVIEW</span><h2>현황판 — 위험도 &amp; 영역별 분포</h2></div>
+    <div class="dist-block">
+      <div>
+        <div class="risk-bar" id="riskBar"></div>
+        <div class="risk-legend" style="margin-top:12px;">
+          <span class="item"><span class="chip-dot" style="background:var(--red-card)"></span>레드카드 · 구조개혁 필요</span>
+          <span class="item"><span class="chip-dot" style="background:var(--yellow-card)"></span>옐로카드 · 협의·조정 필요</span>
+          <span class="item"><span class="chip-dot" style="background:var(--advantage)"></span>어드밴티지 · 개선 진행 중</span>
+        </div>
+      </div>
+      <div class="cat-bars" id="catBars"></div>
+    </div>
+  </section>
+</main>
+
+<div class="filters">
+  <div class="wrap">
+    <div class="filter-row" id="catFilterRow"></div>
+    <div class="filter-row filter-sub" id="riskFilterRow"></div>
+    <div class="result-count" id="resultCount"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="issueGrid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-title">그라운드 리포트</div>
+    <p>이 페이지는 2026년 8월 19일 진행된 「K축구 혁신위원회 경청회」(문화체육관광부·KTV 공식 유튜브 공개 영상) 발언 내용을 바탕으로 제3자가 요약·재구성한 자료입니다. 대한축구협회의 공식 입장이나 확정된 정책이 아니며, 위험도 평가 역시 발언 내용을 근거로 한 자체 정리 기준입니다. 사실관계 확인이 필요한 제보성 발언(아동학대 신고 처리 등)은 관련 기관의 조사 결과를 통해 확인해 주시기 바랍니다.</p>
+    <p>제작 의도: 경청회에서 나온 문제들이 논의로만 끝나지 않고, 해결 진행 상황을 계속 추적·공개하는 도구로 쓰이길 바라며 정리했습니다.</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="detail-panel" id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail-head">
+    <button class="close-btn" id="closeBtn" aria-label="닫기">✕</button>
+    <div class="detail-jersey" id="detailJersey"></div>
+    <h3 class="detail-title display" id="detailTitle"></h3>
+    <div class="detail-badges" id="detailBadges"></div>
+  </div>
+  <div class="detail-body">
+    <div class="d-block">
+      <h4>발언 그룹</h4>
+      <div class="stake-full" id="detailStakes"></div>
+    </div>
+    <div class="d-block">
+      <h4>문제 상황</h4>
+      <p id="detailProblem"></p>
+    </div>
+    <div class="d-block">
+      <h4>제안된 해결 방향</h4>
+      <ul class="d-list sol" id="detailSolutions"></ul>
+    </div>
+    <div class="d-block">
+      <h4>리스크 요인</h4>
+      <ul class="d-list risk" id="detailRisks"></ul>
+    </div>
+    <div class="d-block">
+      <h4>진행 상태</h4>
+      <div class="status-box" id="detailStatus"></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+const CATEGORIES = {
+  game:     {label:"경기·리그 운영", cls:"c-game"},
+  facility: {label:"시설·인프라",   cls:"c-facility"},
+  edu:      {label:"교육·입시 연계", cls:"c-edu"},
+  coach:    {label:"지도자·심판",   cls:"c-coach"},
+  finance:  {label:"재정·비용",     cls:"c-finance"},
+  gov:      {label:"거버넌스·신뢰", cls:"c-gov"},
+  women:    {label:"여자축구",      cls:"c-women"},
+  welfare:  {label:"진로·복지",     cls:"c-welfare"},
+  fan:      {label:"팬·문화",       cls:"c-fan"}
+};
+
+const RISK = {
+  high:   {label:"레드카드", short:"HIGH"},
+  medium: {label:"옐로카드", short:"MED"},
+  low:    {label:"어드밴티지", short:"LOW"}
+};
+
+const DATA = [
+{id:1, category:"game", risk:"high",
+ title:"혹서기·혹한기 전국대회 집중",
+ oneline:"1·2월과 7·8월 극성수기에 전국대회가 몰려 있어 폭염·혹한 속에서 아이들이 뛴다.",
+ stakeholders:["초등 지도자","고등 지도자","학부모","선수"],
+ problem:"2009년 이후 전국대회 일정이 방학 기간에 고정되면서, 매년 가장 덥고 가장 추운 시기에 유소년 대회가 집중적으로 열리고 있습니다. 열사병 위험, 야간 10시 경기, 경기력의 급격한 저하가 반복적으로 보고되었고, 최근에는 폭우·산사태로 결승전이 취소되고 공동우승으로 마무리된 사례도 있었습니다.",
+ solutions:[
+   "화랑대기처럼 대회 일정을 방학 끝자락(8월 말~9월 초)으로 조정하는 시범 사례를 전 대회로 확대",
+   "봄·가을 학기 중 대회 비중을 늘려 극성수기 의존도를 낮춤",
+   "폭염 특보 시 경기 시간 조정, 급수·쿨링존 운영을 대회 규정으로 의무화"
+ ],
+ risks:[
+   "학기 중 평일 대회를 금지하는 학교체육진흥법 조항과 정면으로 충돌 — 협회 단독으로 풀 수 없음",
+   "일정을 옮기면 학부모 휴가·학사 일정과 다시 부딪히는 이해관계 조정 필요"
+ ],
+ status:"화랑대기 일정을 8월 말~9월 초로 조정한 시범 사례가 현장 호응을 얻고 있으나, 전 대회 확대 여부는 아직 결정되지 않았습니다."
+},
+{id:2, category:"game", risk:"high",
+ title:"저학년 경기수 절대 부족",
+ oneline:"고학년은 연 10경기, 저학년은 연 3경기 — 중1은 사실상 실전이 없다.",
+ stakeholders:["중등 지도자","초등 지도자","학부모"],
+ problem:"현행 주말리그는 고학년 위주로 편성되어 있어 초등 저학년과 중학교 1학년은 한 해 대회를 두세 번밖에 경험하지 못합니다. 예선에서 탈락하면 3년간 16경기 남짓으로 시즌이 끝나는 경우도 있어, 유럽 유소년이 한 해 수십 개 대회를 뛰는 것과 크게 대비됩니다.",
+ solutions:[
+   "저학년 전용 상시 리그 신설 및 최소 보장 경기수 도입",
+   "연중제 리그 운영 확대로 대회 의존도를 낮추고 꾸준한 실전 감각 확보"
+ ],
+ risks:[
+   "경기수를 늘리려면 운동장·심판 등 인프라가 함께 늘어야 하며, 그렇지 않으면 선언에 그칠 위험",
+   "저학년 대회 확대가 고학년 일정과 충돌할 가능성"
+ ],
+ status:"현장 의견 수렴 단계로, 구체적인 저학년 리그 확대안은 아직 마련되지 않았습니다."
+},
+{id:3, category:"game", risk:"medium",
+ title:"리그의 목적·방향성 부재",
+ oneline:"초중고 리그 17년차, 정작 왜 하는지 방향이 없다는 현장의 냉소.",
+ stakeholders:["초등 지도자"],
+ problem:"초중고 리그가 도입 17년을 맞았지만, 현장 지도자들은 초등 리그가 사실상 '경기 채우기용'으로 전락했다고 지적합니다. 낙후된 구장에 초등 라인만 긋게 하는 등 리그 운영에 대한 홀대도 함께 지적되었습니다.",
+ solutions:[
+   "17년간 리그 운영 성과에 대한 점검과 결과 공유",
+   "연령별 리그의 목적(육성 vs 경쟁)을 명문화한 가이드라인 마련"
+ ],
+ risks:[
+   "성과 점검 결과가 기존 운영 방식에 대한 근본적 재설계 요구로 이어질 경우 조정 부담 큼"
+ ],
+ status:"혁신위원회가 현장 의견을 정책 발전의 참고 자료로 삼겠다고 밝힌 단계입니다."
+},
+{id:4, category:"game", risk:"medium",
+ title:"선수 이적 자유의 부작용",
+ oneline:"이적 제한이 없다 보니 레슨 강사가 선수를 팀째로 빼가는 일까지 벌어진다.",
+ stakeholders:["고등 지도자"],
+ problem:"아마추어 선수의 이적 자유를 보장하는 원칙 아래, 지도가 조금만 엄격해도 학부모가 다음 주 다른 팀으로 옮기거나, 개인레슨 강사가 대진 유불리에 따라 선수를 통째로 이적시키는 사례가 보고되었습니다. 지도자가 선수 눈치를 보게 되는 역효과도 지적되었습니다.",
+ solutions:[
+   "야구·배구·농구 등 타 종목처럼 동일 시·도 3개월, 타 시·도 6개월 수준의 최소 이적 대기기간 도입 검토"
+ ],
+ risks:[
+   "선수의 직업선택 자유 및 FIFA의 아마추어 이적 자유 원칙과 충돌할 소지",
+   "규정을 만들어도 편법 이적(대회 대진 유불리에 따른 스와프 등)을 막기 어려울 수 있음"
+ ],
+ status:"현장 제안 단계로, 협회 차원의 검토 여부는 확인되지 않았습니다."
+},
+{id:5, category:"game", risk:"low",
+ title:"VAR·비디오 판독 부재",
+ oneline:"16강부터는 PK 하나로 승패가 갈리는데 판독 시스템이 없다.",
+ stakeholders:["학부모"],
+ problem:"주요 전국대회 토너먼트에서 승부에 결정적인 판정 논란이 반복되며, 최소한 본선 라운드부터라도 팀당 1회 비디오 판독을 도입해 달라는 요구가 나왔습니다.",
+ solutions:[
+   "우선 카메라 대수 확충이 가능한 준결승·결승급 대회부터 단계적 검토"
+ ],
+ risks:[
+   "K리그도 카메라 16~20대로 논란이 남는데, 아마추어 대회는 카메라 2~4대 수준이라 판독 정확도 확보가 어려움",
+   "VAR은 FIFA 라이선스 취득이 필요해 비용·기술 제약이 큼"
+ ],
+ status:"협회는 현재로선 기술적·비용적 제약으로 아마추어 대회 적용이 어렵다고 설명한 상태입니다."
+},
+{id:6, category:"facility", risk:"high",
+ title:"운동장 부족 및 '영리목적 사용 불가' 제한",
+ oneline:"등록팀 절반이 몰린 수도권, 클럽팀은 영리 목적으로 분류돼 학교·공공 운동장을 못 쓴다.",
+ stakeholders:["초등 지도자","클럽 지도자","학부모"],
+ problem:"등록팀의 절반 이상이 서울·인천·경기에 집중돼 있는데, 클럽 형태로 운영되는 팀은 회비를 받는다는 이유로 '영리 목적 사용'에 해당돼 학교 운동장과 공공체육시설 사용에서 제외됩니다. 결국 동호인과 선착순 경쟁을 벌이거나, 사설·실내 구장에 월세를 내며 운영하고, 원정 경기를 위해 50~100km를 이동하는 일이 벌어지고 있습니다.",
+ solutions:[
+   "대한축구협회 등록 전문선수팀에 한해 영리목적 사용 제한의 예외 조항 신설",
+   "지자체별 평일 오후(예: 14~20시) 유소년 우선 배정 시간대 도입(일본 사례 참고)",
+   "혹서기 야간 시간대 배정 확대",
+   "사용료를 최대 100% 감면받을 수 있는 '등록스포츠클럽' 제도의 현장 홍보 강화"
+ ],
+ risks:[
+   "학교 운동장은 교육청, 공공체육시설은 지자체 소관이라 축구협회가 단독으로 해결할 수 없음",
+   "예외조항 신설 시 안전관리 책임소재, 형평성 문제로 부처 간 협의가 길어질 수 있음"
+ ],
+ status:"현장에서 구체적 대안(예외조항, 우선배정 시간대)이 제시됐으나 지자체·교육청과의 협의는 시작 단계입니다."
+},
+{id:7, category:"facility", risk:"medium",
+ title:"경기장 현장 운영 인프라 미흡",
+ oneline:"무더위에 물과 얼음도 팀이 알아서, 부상 처치도 스프레이와 얼음물이 전부.",
+ stakeholders:["학부모"],
+ problem:"더운 날 경기에도 급수·쿨링존이 대회 운영 측에서 준비되지 않아 팀이 개별적으로 챙겨야 하고, 워밍업 공간이 부족해 자투리 공간을 쓰다 공이 경기장으로 흘러드는 일도 발생합니다. 응급차는 상시 배치돼 있지만 실제 부상 처치는 테이핑 등 전문 대응 없이 스프레이·얼음물 수준에 그친다는 지적입니다.",
+ solutions:[
+   "쿨링존·급수 지원을 대회 운영 표준 매뉴얼에 의무 항목으로 명시",
+   "워밍업 전용 공간 확보 및 경기 일정 여유 확보",
+   "응급처치 전담 인력(테이핑 등) 배치"
+ ],
+ risks:[
+   "대회 수가 많아 표준을 전 대회에 일괄 적용하려면 운영비 증액이 필요"
+ ],
+ status:"현장 요구사항으로 접수된 단계입니다."
+},
+{id:8, category:"edu", risk:"high",
+ title:"학교체육진흥법 — 학기 중 평일 대회 금지",
+ oneline:"2009년 협약으로 평일 대회가 막히면서, 3년 중 시즌은 사실상 6개월뿐.",
+ stakeholders:["고등 지도자","중등 지도자"],
+ problem:"2009년 문체부·교육부·축구협회가 '공부하는 학생선수 육성'을 취지로 학기 중 대회 전면 금지 조항에 합의했습니다. 그 결과 초등은 6학년, 중등은 3학년, 고등은 3학년 상반기에만 실전 경기가 몰리고 나머지 기간은 공백기가 반복됩니다. 지도자들은 이 구조가 10년 전부터 예견된 국제 경쟁력 저하의 원인이라고 지적합니다.",
+ solutions:[
+   "학교체육진흥법의 평일 대회 금지 조항 개정 검토",
+   "출석 인정 일수 확대와 별개로 법 조항 자체의 손질 필요성을 관계 부처에 공식 제기"
+ ],
+ risks:[
+   "입법 사항이라 국회·교육부 협의가 필요해 단기간 해결이 어려움",
+   "'공부하는 학생선수' 취지와 상충하지 않는 대안 설계가 관건"
+ ],
+ status:"문체부 장관이 현장에서 '반드시 풀어야 한다'고 직접 언급했으며, 해결 방법을 계속 모색 중이라고 밝혔습니다."
+},
+{id:9, category:"edu", risk:"high",
+ title:"대입 제도 — 수시 편중과 고3 과부하",
+ oneline:"고3은 7월까지 대회 3개를 몰아 뛰고, 이후 5~6개월은 통째로 공백기.",
+ stakeholders:["고등 지도자","선수","학부모"],
+ problem:"체육특기자 전형이 수시 위주로 운영되어 고3 선수들은 7월 안에 리그·전국대회를 모두 소화해야 합니다. 부상을 당해도 쉬지 못하고 테이핑으로 버티며 뛰는 사례가 보고됐고, 반대로 시즌이 끝난 8~12월에는 팀 훈련에서도 제외돼 개인 훈련에 의존하며 경기력이 오히려 떨어지는 문제가 나타납니다.",
+ solutions:[
+   "축구 종목부터 정시(예외) 전형 도입을 시범 검토",
+   "입시 반영 비율을 1학년 20%·2학년 30%·3학년 50% 등으로 분산해 3학년 편중 완화",
+   "고등 리그를 저학년(1·2학년) 상시리그 + 3학년 전국대회 중심으로 재편"
+ ],
+ risks:[
+   "대학별로 입시 요강이 자율 운영되어 협회·정부가 일괄 강제하기 어려움",
+   "왕중왕전 등 주요 대회 출전권이 약 60여 개 팀에 한정돼 있어, 나머지 150여 개 팀과의 기회 불균형 문제도 함께 얽혀 있음"
+ ],
+ status:"혁신위원회에서 이미 논의 중인 의제이며, 축구 종목을 예외 사례로 우선 검토해 달라는 현장 요청이 있었습니다."
+},
+{id:10, category:"edu", risk:"medium",
+ title:"진학을 위한 주소지 이전 부담",
+ oneline:"좋은 팀에 가려면 온 가족이 이사부터 해야 한다.",
+ stakeholders:["초등 학부모"],
+ problem:"학생선수 특례 모집전형이 있지만 실제로는 중학교 현장에서 잘 적용되지 않아, 원하는 학교로 진학하려면 사실상 가족 전체의 주소지 이전이 필요한 경우가 많습니다.",
+ solutions:[
+   "학생선수 특례 전형의 실효성 점검 및 주소지 이전 절차 간소화 방안 마련"
+ ],
+ risks:[
+   "거주지 기반 학군 배정 원칙과 상충 — 일반 학생과의 형평성 문제 고려 필요"
+ ],
+ status:"현장 제안 단계로 구체 검토는 확인되지 않았습니다."
+},
+{id:11, category:"edu", risk:"medium",
+ title:"유스~대학 연계 시스템 단절",
+ oneline:"U12·15·18은 클럽화됐는데, 대학축구는 여전히 문이 닫혀 있다.",
+ stakeholders:["클럽 지도자"],
+ problem:"2007년 이후 초·중·고 클럽(FC) 체제가 자리잡았지만, 대학 단계는 여전히 기존 체제를 유지하고 있어 유럽처럼 U12→15→18→20 순으로 자연스럽게 이어지는 육성 사다리가 한국에는 없다는 지적입니다.",
+ solutions:[
+   "대학 축구 시스템과의 연계 방안을 장기 과제로 논의 테이블에 포함"
+ ],
+ risks:[
+   "대학 축구 개편은 대학 자율성, 기존 대회 체계와 얽힌 장기 구조개혁 사안"
+ ],
+ status:"장기 논의 과제로 언급된 수준입니다."
+},
+{id:12, category:"coach", risk:"low",
+ title:"국가스포츠지도사 자격제도의 경직성",
+ oneline:"내년 시행 예정인 국가자격시험, 베테랑 지도자 이탈 우려.",
+ stakeholders:["초등 지도자"],
+ problem:"내년부터 시행되는 국가 스포츠지도사 자격 제도의 취지에는 공감하지만, AFC 자격이나 10~20년 경력을 가진 베테랑 지도자까지 동일한 필기시험(연 1회)을 치러야 해 현장 이탈 우려가 제기되었습니다.",
+ solutions:[
+   "AFC B급 이상 자격 또는 10년 이상 경력자에 대한 필기 면제·일부 과목 면제",
+   "시험 기회를 연 1회에서 연 2회 이상으로 확대",
+   "신규 지도자를 위한 유예기간 추가 부여"
+ ],
+ risks:[
+   "제도 취지(자격 관리 체계화)와 현장 형평성 사이의 균형 설계 필요"
+ ],
+ status:"문화체육관광부가 시행령 개정을 통해 구술·윤리교육 대체 방식을 준비 중이라고 현장에서 직접 확인했습니다."
+},
+{id:13, category:"coach", risk:"low",
+ title:"일반·클럽 지도자의 교육 기회 격차",
+ oneline:"프로 산하 팀에는 있는 지도자 세미나, 일반 클럽엔 없다.",
+ stakeholders:["프로 산하 코치"],
+ problem:"프로 구단 산하 지도자는 K리그연맹의 정기 세미나와 해외 협약 교육을 받지만, 일반 학원·클럽 지도자는 이런 교육 기회가 상대적으로 부족하며, 선수의 심리·멘탈 지도를 위한 교육 프로그램도 부족하다는 지적입니다.",
+ solutions:[
+   "K리그연맹 유스 지도자 교육에 학원·클럽 지도자 참여 기회 확대",
+   "해외 협약을 통한 세미나·토론의 장 마련",
+   "선수 심리·멘탈 지도 관련 교육 프로그램 개발"
+ ],
+ risks:[
+   "교육 대상 확대에 따른 운영 재원·강사 확보 필요"
+ ],
+ status:"K리그연맹 사무총장이 현장에서 학원·클럽 지도자의 참여 확대를 적극 검토하겠다고 답했습니다."
+},
+{id:14, category:"coach", risk:"medium",
+ title:"심판 전문성·공정성 부족",
+ oneline:"초등 경기엔 상대적으로 경험이 적은 심판이 배정되고, 평가 채널도 없다.",
+ stakeholders:["학부모","고등 선수"],
+ problem:"초등 경기에 상대적으로 낮은 등급의 심판이 배정되는 경우가 많고, 빠른 판단이 필요한 오프사이드 등에서 시야 문제로 오심이 반복된다는 지적이 나왔습니다. 2인제 심판 배정 시 연차 차이로 인한 소통 문제, 선수의 항의에 대한 카드 남발 우려도 함께 제기됐습니다.",
+ solutions:[
+   "출전 명단처럼 심판도 실명을 공개하는 실명제 도입",
+   "경기 후 심판 판정에 대한 의견을 남길 수 있는 앱·설문 기반 평가 시스템 도입",
+   "대회 등급에 따른 심판 배정 기준 강화(주요 대회 2인제 확대 등)"
+ ],
+ risks:[
+   "심판 인력 자체가 부족한 상황에서 배정 기준을 높이면 운영에 차질 우려",
+   "평가 시스템이 악용되면 심판에 대한 근거 없는 민원 남발로 이어질 수 있음"
+ ],
+ status:"현장 요구사항으로 접수된 단계입니다."
+},
+{id:15, category:"finance", risk:"high",
+ title:"학부모 비용 부담 과중",
+ oneline:"개인레슨 월 50~60만원, 클럽 회비까지 — 팀마다 월회비가 10만원대부터 수백만원까지 천차만별.",
+ stakeholders:["학부모","지도자"],
+ problem:"클럽화가 진행되며 저변은 넓어졌지만, 운동장 사용료·개인레슨비(수비·골키퍼·공격수 클리닉 등)를 모두 학부모가 부담하고 있습니다. 같은 '축구부'인데도 월회비가 10만원 단위부터 수백만원까지 팀마다 천차만별이라는 지적도 나왔습니다.",
+ solutions:[
+   "연령별 표준 기술 프로그램을 협회가 R&D 예산으로 개발·보급해 사교육 의존도 완화",
+   "클럽 회비 산정 기준의 투명화·표준화 검토"
+ ],
+ risks:[
+   "비용 절감은 예산 배분(대표팀 vs 유소년) 우선순위와 직결돼 실효성 있는 대책 마련이 쉽지 않음"
+ ],
+ status:"협회 관계자도 '어떻게 비용을 낮출지 고민이 크지만 쉽지 않다'고 현장에서 인정한 사안입니다."
+},
+{id:16, category:"finance", risk:"high",
+ title:"유소년 리그 운영 예산 축소",
+ oneline:"참가팀은 3배 늘었는데, 리그 운영 예산은 100억에서 30억으로 줄었다.",
+ stakeholders:["지역 축구협회 관계자"],
+ problem:"주말리그 도입 초기 예산이 100억원대였던 반면, 현재 참가팀 수는 약 3배로 늘었는데도 예산은 30억원 수준으로 오히려 줄었다는 지적이 나왔습니다. 협회 전체 연간 예산(약 1,600억원) 중 유소년 부문 투입 규모는 300억~500억원(국고보조금 약 50억원 포함) 수준으로 파악됩니다.",
+ solutions:[
+   "유소년 리그 운영 예산의 단계적 증액",
+   "전체 예산 대비 유소년 투자 비중을 대표팀 편중에서 재조정"
+ ],
+ risks:[
+   "성인 대표팀·국제대회 등 기존 예산 우선순위와의 조정이 필요해 내부 합의가 관건"
+ ],
+ status:"혁신위원회 공동위원장이 현장에서 직접 예산 규모를 확인하며 증액 필요성을 제기했습니다."
+},
+{id:17, category:"gov", risk:"high",
+ title:"아동학대 신고·처리 절차의 신뢰 문제",
+ oneline:"시민기자 출신 학부모가 지도자 폭행 사건의 신고·처리 과정에 대한 신뢰 문제를 제기했다.",
+ stakeholders:["학부모(시민기자)"],
+ problem:"한 참석자가 과거 지도자에 의한 아동 폭행 사건을 직접 제보했던 경험을 바탕으로, 신고·처리 절차의 투명성과 독립성에 대한 강한 문제의식을 제기했습니다. 민원 처리 체계가 개편되는 과정 자체에 대한 신뢰 문제도 함께 제기됐습니다. 이 발언은 개인의 주장이며, 구체적 사실관계는 확인되지 않았습니다.",
+ solutions:[
+   "폭력·학대 사안에 대해서는 예외 없이 개선이 필요하다는 원칙을 협회가 재확인",
+   "신고·처리 절차의 독립성과 투명성을 점검할 수 있는 채널 마련"
+ ],
+ risks:[
+   "제기된 구체적 주장은 검증되지 않은 내용을 포함하고 있어, 관련 기관(스포츠윤리센터 등)의 조사를 통한 사실 확인이 선행되어야 함",
+   "신뢰 회복이라는 근본 목적과 개별 사안 처리 사이에서 접근 방식에 신중을 기해야 함"
+ ],
+ status:"사회자는 '폭력은 있어서는 안 되는 일'이라는 원칙을 확인했고, 개선이 필요한 부분이 있다고 답했습니다. 구체적 조치는 확인되지 않았습니다."
+},
+{id:18, category:"gov", risk:"medium",
+ title:"현장 소통 구조 부재와 정책 일관성",
+ oneline:"이런 경청회 자체가 이번이 처음 — 정권·집행부가 바뀔 때마다 정책도 흔들린다.",
+ stakeholders:["지도자","팬"],
+ problem:"현장의 목소리를 듣는 자리가 이번이 처음이라는 점, 그리고 정책이 담당자·집행부 교체에 따라 그때그때 바뀌어서는 안 된다는 의견이 여러 차례 제기되었습니다. 초·중·고·학부모·지도자별로 세분화된 별도의 의견 수렴 자리가 필요하다는 요청도 있었습니다.",
+ solutions:[
+   "선수·지도자·심판·팬 등 그룹별 정기 소통 자리(KFA 오픈그라운드 등)의 정례화",
+   "단기 성과와 무관하게 유지되는 장기 로드맵('100년 대계') 수립"
+ ],
+ risks:[
+   "정례화에는 지속적인 운영 인력·예산이 필요하며, 일회성 이벤트로 그칠 위험"
+ ],
+ status:"협회는 기존에 운영해온 'KF 오픈그라운드' 프로그램을 더 자주, 정기적으로 여는 방안을 검토하겠다고 밝혔습니다."
+},
+{id:19, category:"women", risk:"medium",
+ title:"여자축구 — 팀 수 부족과 진학 사다리 단절",
+ oneline:"초등 클럽에 한두 명 있는 여자 선수들이 중학교로 이어지지 못한다.",
+ stakeholders:["여자축구 학부모"],
+ problem:"여자축구는 절대적인 팀 수 자체가 적어 선수층이 얇고, 초등 클럽에 소속된 소수의 여자 선수들이 중학교 진학 시 이어갈 팀을 찾지 못해 사다리가 끊기는 문제가 지적되었습니다.",
+ solutions:[
+   "지역 거점 체육중·고등학교의 여자축구부 창단 확대(전북 체육중 사례 참고)",
+   "초등 클럽 소속 여자 선수의 중학교 진학 연계 지원"
+ ],
+ risks:[
+   "체육중·고 소속 학생의 지원 체계(대한체육회 육성 선수 포함 여부 등)와 연계 조율 필요"
+ ],
+ status:"현장 사례 제시 단계로, 구체적 확대 계획은 확인되지 않았습니다."
+},
+{id:20, category:"women", risk:"medium",
+ title:"여자축구 — 학생선수 커리큘럼 미적용",
+ oneline:"체육중고교 커리큘럼이 일반학교 소속 여자축구 선수에게는 적용되지 않는다.",
+ stakeholders:["여자축구 학부모"],
+ problem:"체육 중·고등학교에 이미 존재하는 학생선수용 학사 커리큘럼이 일반학교 소속 선수에게는 적용되지 않아, 훈련 시간 확보에 구조적 어려움이 있다는 지적입니다. 일반 학생과 학생선수의 차이를 교육부가 충분히 이해하지 못하고 있다는 의견도 있었습니다.",
+ solutions:[
+   "일반학교 소속 학생선수에게도 체육중고 수준의 학사 커리큘럼(수업·훈련 시간 조정)을 적용하는 방안 검토"
+ ],
+ risks:[
+   "교육부 소관 사안으로 협회 단독 추진이 불가능하며, 일반 학생과의 형평성 논쟁 소지"
+ ],
+ status:"현장 제안 단계입니다."
+},
+{id:21, category:"women", risk:"medium",
+ title:"여자축구 — 최저학력제·합숙 규제의 형식화",
+ oneline:"헌법재판소에서 기각된 뒤에도 형식적으로만 남아있는 최저학력제, 전면 금지된 합숙의 부작용.",
+ stakeholders:["여자축구 학부모"],
+ problem:"최저학력제가 헌법소원에서 기각된 이후에도 형식적으로 운영되며 학생들에게 스트레스로 작용하고 있고, 학교폭력 우려로 합숙이 전면 금지되면서 오히려 학부모의 비용 부담이 늘고 편법적인 대안(사설 숙소 등)이 늘고 있다는 지적입니다.",
+ solutions:[
+   "최저학력제 운영 방식에 대한 재검토",
+   "합숙을 전면 금지하기보다 안전장치를 보완하는 방향으로 제도 재설계"
+ ],
+ risks:[
+   "합숙 관련 규제 완화는 과거 폭력 사건 재발 방지라는 원래 취지와 균형을 맞추는 것이 관건"
+ ],
+ status:"현장 제안 단계입니다."
+},
+{id:22, category:"women", risk:"low",
+ title:"여자축구 — 대표팀 유니폼 재활용 등 처우",
+ oneline:"연령별 대표팀에 뽑혀도 전임자가 입던 유니폼을 재활용해서 받는다.",
+ stakeholders:["여자축구 학부모"],
+ problem:"연령별 대표팀에 발탁된 선수들이 새 유니폼이 아닌 이전 선수가 착용했던 유니폼을 재활용해 지급받고 반납하는 경우가 있어, 대표 선발의 자긍심이 훼손된다는 지적이 나왔습니다.",
+ solutions:[
+   "후원 물량 확보를 통한 유니폼 지급 개선"
+ ],
+ risks:[
+   "예산·후원사 물량 확보 문제로 단기간 전면 개선은 어려울 수 있음"
+ ],
+ status:"협회는 남자 유소년 대표팀도 비슷한 상황이며, 후원 물량 확보를 위해 노력 중이라고 답했습니다."
+},
+{id:23, category:"welfare", risk:"medium",
+ title:"선수 은퇴 후 진로 부재",
+ oneline:"30대 초중반이면 선수 생활을 접어야 하는데, 그 이후는 누구도 준비해주지 않는다.",
+ stakeholders:["클럽 지도자"],
+ problem:"프로 진출에 성공하더라도 선수 생활은 30대 초중반이면 대부분 끝나며, 그 이후의 진로에 대한 체계적인 준비나 지원이 없다는 문제가 제기되었습니다. 대다수는 프로에 진출하지 못한 채 은퇴하는 현실도 함께 언급되었습니다.",
+ solutions:[
+   "구체적인 대안은 이번 경청회에서 제시되지 않았으며, 장기적인 논의가 필요한 과제로 언급됨"
+ ],
+ risks:[
+   "선수 생애주기 전반을 다루는 별도의 정책 트랙이 필요해 단기 과제로 다루기 어려움"
+ ],
+ status:"문제 제기 단계로, 구체적인 후속 논의 계획은 확인되지 않았습니다."
+},
+{id:24, category:"fan", risk:"low",
+ title:"팬 등급 시스템의 협소함",
+ oneline:"팬 등급이 국가대표 A매치 관람과 굿즈 구매 실적으로만 매겨진다.",
+ stakeholders:["축구팬"],
+ problem:"현재 팬 등급 체계는 국가대표 홈경기 관람이나 굿즈 구매 실적을 기준으로 산정되고 있어, 유소년축구·여자축구·K리그 등 한국 축구 전반에 대한 관심과 참여는 반영되지 않는다는 지적이 나왔습니다.",
+ solutions:[
+   "K리그, 연령별 대표팀 경기 등을 포괄하는 방향으로 팬 등급 산정 기준 세분화",
+   "한국 축구 전반에 대한 참여도를 반영하는 통합 팬 관리 시스템 구축"
+ ],
+ risks:[
+   "행정적으로 여러 대회·플랫폼의 데이터를 통합해야 해 시스템 구축에 시간이 필요"
+ ],
+ status:"협회는 해당 의견을 마케팅 부서에 전달하겠다고 답했습니다."
+}
+];
+
+// ---------- render helpers ----------
+const grid = document.getElementById('issueGrid');
+const catFilterRow = document.getElementById('catFilterRow');
+const riskFilterRow = document.getElementById('riskFilterRow');
+const resultCount = document.getElementById('resultCount');
+
+let state = { cat:'all', risk:'all' };
+
+function riskCounts(list){
+  return {
+    high: list.filter(d=>d.risk==='high').length,
+    medium: list.filter(d=>d.risk==='medium').length,
+    low: list.filter(d=>d.risk==='low').length,
+  };
+}
+
+function buildScoreboard(){
+  const c = riskCounts(DATA);
+  const cells = [
+    {n:DATA.length, l:'전체 이슈', cls:''},
+    {n:c.high, l:'레드카드', cls:'red'},
+    {n:c.medium, l:'옐로카드', cls:'yellow'},
+    {n:c.low, l:'어드밴티지', cls:'green'},
+  ];
+  document.getElementById('scoreboard').innerHTML = cells.map(c=>`
+    <div class="score-cell">
+      <div class="n num ${c.cls}">${String(c.n).padStart(2,'0')}</div>
+      <div class="l">${c.l}</div>
+    </div>
+  `).join('');
+}
+
+function buildRiskBar(){
+  const c = riskCounts(DATA);
+  const total = DATA.length;
+  const seg = (n,color,label)=> n? `<div class="seg" style="width:${(n/total*100)}%;background:${color}">${n}</div>`:'';
+  document.getElementById('riskBar').innerHTML =
+    seg(c.high,'var(--red-card)') + seg(c.medium,'var(--yellow-card)') + seg(c.low,'var(--advantage)');
+}
+
+function buildCatBars(){
+  const counts = Object.keys(CATEGORIES).map(key=>({
+    key, label:CATEGORIES[key].label,
+    n: DATA.filter(d=>d.category===key).length
+  })).sort((a,b)=>b.n-a.n);
+  const max = Math.max(...counts.map(c=>c.n));
+  document.getElementById('catBars').innerHTML = counts.map(c=>`
+    <div class="cat-bar-row">
+      <div class="name">${c.label}</div>
+      <div class="track"><div class="fill" style="width:${(c.n/max*100)}%"></div></div>
+      <div class="cnt num">${c.n}</div>
+    </div>
+  `).join('');
+}
+
+function buildFilters(){
+  const catAll = `<button class="chip active" data-type="cat" data-val="all">전체 영역</button>`;
+  const catBtns = Object.keys(CATEGORIES).map(key=>
+    `<button class="chip" data-type="cat" data-val="${key}">${CATEGORIES[key].label}</button>`
+  ).join('');
+  catFilterRow.innerHTML = catAll + catBtns;
+
+  const riskAll = `<button class="chip active" data-type="risk" data-val="all">위험도 전체</button>`;
+  const riskBtns = `
+    <button class="chip risk-red" data-type="risk" data-val="high">레드카드</button>
+    <button class="chip risk-yellow" data-type="risk" data-val="medium">옐로카드</button>
+    <button class="chip risk-green" data-type="risk" data-val="low">어드밴티지</button>
+  `;
+  riskFilterRow.innerHTML = riskAll + riskBtns;
+
+  document.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const type = btn.dataset.type, val = btn.dataset.val;
+      state[type] = val;
+      document.querySelectorAll(`.chip[data-type="${type}"]`).forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    });
+  });
+}
+
+function filteredData(){
+  return DATA.filter(d=>
+    (state.cat==='all' || d.category===state.cat) &&
+    (state.risk==='all' || d.risk===state.risk)
+  );
+}
+
+function riskCardIcon(risk){
+  if(risk==='high') return `<div class="card-icon"></div>`;
+  if(risk==='medium') return `<div class="card-icon"></div>`;
+  return `<div class="card-icon"></div>`;
+}
+
+function renderGrid(){
+  const list = filteredData();
+  resultCount.textContent = `${list.length}건 표시 중 (전체 ${DATA.length}건)`;
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state">해당 조건에 맞는 이슈가 없습니다.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((d,i)=>`
+    <article class="card risk-${d.risk}" tabindex="0" data-id="${d.id}" style="animation-delay:${Math.min(i*0.03,0.4)}s">
+      <div class="stripe"></div>
+      <div class="card-top">
+        <span class="jersey">ISSUE #${String(d.id).padStart(2,'0')}</span>
+        ${riskCardIcon(d.risk)}
+      </div>
+      <span class="cat-pill ${CATEGORIES[d.category].cls}">${CATEGORIES[d.category].label}</span>
+      <h3>${d.title}</h3>
+      <p class="oneline">${d.oneline}</p>
+      <div class="card-bottom">
+        <div class="stake-tags">${d.stakeholders.slice(0,2).map(s=>`<span class="stake-tag">${s}</span>`).join('')}</div>
+        <span class="more">상세보기 →</span>
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', ()=> openDetail(Number(card.dataset.id)));
+    card.addEventListener('keydown', (e)=>{ if(e.key==='Enter') openDetail(Number(card.dataset.id)); });
+  });
+}
+
+// ---------- detail panel ----------
+const overlay = document.getElementById('overlay');
+const panel = document.getElementById('detailPanel');
+const closeBtn = document.getElementById('closeBtn');
+let lastFocused = null;
+
+function openDetail(id){
+  const d = DATA.find(x=>x.id===id);
+  if(!d) return;
+  lastFocused = document.activeElement;
+
+  document.getElementById('detailJersey').textContent = `ISSUE #${String(d.id).padStart(2,'0')} · ${CATEGORIES[d.category].label}`;
+  document.getElementById('detailTitle').textContent = d.title;
+  document.getElementById('detailBadges').innerHTML = `
+    <span class="badge risk-${d.risk}">${RISK[d.risk].label}</span>
+    <span class="badge outline">${CATEGORIES[d.category].label}</span>
+  `;
+  document.getElementById('detailStakes').innerHTML = d.stakeholders.map(s=>`<span>${s}</span>`).join('');
+  document.getElementById('detailProblem').textContent = d.problem;
+  document.getElementById('detailSolutions').innerHTML = d.solutions.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('detailRisks').innerHTML = d.risks.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('detailStatus').textContent = d.status;
+
+  overlay.classList.add('open');
+  panel.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  closeBtn.focus();
+}
+
+function closeDetail(){
+  overlay.classList.remove('open');
+  panel.classList.remove('open');
+  document.body.style.overflow = '';
+  if(lastFocused) lastFocused.focus();
+}
+
+overlay.addEventListener('click', closeDetail);
+closeBtn.addEventListener('click', closeDetail);
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeDetail(); });
+
+// ---------- init ----------
+buildScoreboard();
+buildRiskBar();
+buildCatBars();
+buildFilters();
+renderGrid();
+</script>
+</body>
+</html>
